@@ -1,24 +1,31 @@
 # account_switch_coordinator
 
-One package for safe account switching on a shared device.
+Safe account switching on a shared device, with no third-party libraries.
 
-| Import | Gives you |
+| Part | What it does |
 |---|---|
-| `vault.dart` | `AccountVault`: all steps and the coordinator |
-| `storage.dart` | per-user database and files (local_first, SQLite, path_provider) |
-| `cache.dart` | per-user download cache |
-| `notifications.dart` | local notifications |
-| `auth.dart` | zero_auth login |
-| `account_switch_coordinator.dart` | only the coordinator |
+| `UserStorage` | records and files for each user, in JSON files |
+| `UserCache` | download cache for each user |
+| `SessionManager` | one login session in memory |
+| `UserNotifications` | local notifications (Android) |
+| `AccountSwitchCoordinator` | runs the switch steps and recovers |
 
 ```dart
-final vault = AccountVault(accounts: accounts);
-await vault.storage.init([myRepository]);
-await vault.notifications.init();
+import 'package:account_switch_coordinator/vault.dart';
+
+final vault = AccountVault(
+  sessions: SessionManager(verify: (user, pin) async => checkPin(user, pin)),
+);
+await vault.init();
 vault.createCoordinator();
-await vault.coordinator.recover();          // app start
-await vault.coordinator.switchTo('usera');  // after login succeeds
-await vault.coordinator.switchTo(null);     // logout
+await vault.coordinator.recover();              // app start
+await vault.coordinator.switchTo(null);         // close any open user
+await vault.sessions.login('usera', pin);
+await vault.coordinator.switchTo('usera');      // open the user
 ```
 
-Android apps need core library desugaring for flutter_local_notifications.
+## Limits
+- Not a full database: each collection is one JSON file. Good for small data.
+- No encryption and no server sync.
+- Sessions are not saved, so a restart logs out.
+- Android only for the app folder and notifications.
