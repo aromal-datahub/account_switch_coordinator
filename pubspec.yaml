@@ -1,0 +1,18 @@
+name: account_switch_coordinator
+description: Per-user local storage, cache, notifications and login, with safe account switching and recovery.
+version: 0.2.0
+publish_to: none
+environment:
+  sdk: ^3.14.2
+dependencies:
+  flutter:
+    sdk: flutter
+  local_first: ^0.10.0
+  local_first_sqlite_storage: ^0.6.0
+  path_provider: ^2.1.0
+  zero_auth: ^2.2.0
+  flutter_cache_manager: ^3.4.1
+  flutter_local_notifications: ^21.0.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
